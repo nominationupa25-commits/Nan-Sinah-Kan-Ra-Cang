@@ -301,11 +301,9 @@ const estimatedArrival =
     : null;
 
   const arrivedTime =
-    displayStop?.status === "arrived"&&
-    displayStop?.updated_at
-      ? new Date(
-          displayStop?.updated_at
-        )
+    displayStop?.status === "arrived" &&
+    displayStop?.arrived_at
+      ? new Date(displayStop.arrived_at)
       : null;
 
   const arrivalTime =
@@ -1134,8 +1132,9 @@ async function updateTripStatus(status) {
       eta_minutes: eta,
 
       eta_started_at:
-        current.eta_started_at ||
-        new Date().toISOString(),
+        isNextHouse || !current.eta_started_at
+          ? new Date().toISOString()
+          : current.eta_started_at,
 
       coming_at:
         current.coming_at ||
@@ -1231,6 +1230,9 @@ async function updateTripStatus(status) {
 
           arrived_at:
             current.arrived_at ||
+            new Date().toISOString(),
+
+          updated_at:
             new Date().toISOString(),
         })
         .eq("id", current.id);
@@ -2075,18 +2077,31 @@ src="https://raw.githubusercontent.com/nominationupa25-commits/Nan-Sinah-Kan-Ra-
   className="edit-trip-button"
   type="button"
   onClick={() => {
-  setEditingTrip(true);
-  setPage("trip-plans");
+    if (!trip) return;
 
-  setEditSelectedPlaces(
+    setTripTitle(trip.trip_title || "");
+
+    setEditSelectedPlaces(
       stops
-        .filter(
-          (stop) =>
-            !["completed", "current", "coming", "arrived"]
-              .includes(stop.status)
+        .filter((stop) =>
+          ["next", "pending"].includes(stop.status)
+        )
+        .sort(
+          (a, b) =>
+            Number(a.stop_order) - Number(b.stop_order)
         )
         .map((stop) => stop.place_id)
     );
+
+    setEditingTrip(true);
+
+    // EDIT TRIP is rendered inside the Places section.
+    setPage("places");
+
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth",
+    });
   }}
   disabled={saving || !trip}
 >
@@ -2391,13 +2406,13 @@ src="https://raw.githubusercontent.com/nominationupa25-commits/Nan-Sinah-Kan-Ra-
 
           </div>
 
-        )}
+          )}
 
-        {/* =================================================
+         {/* =================================================
             ADD PLACE
-        ================================================= */}
+         ================================================= */}
 
-        {page === "add-place" && (
+         {page === "add-place" && (
 
           <section
             id="add-place"
@@ -2454,13 +2469,13 @@ src="https://raw.githubusercontent.com/nominationupa25-commits/Nan-Sinah-Kan-Ra-
             
           </section>
 
-        )}
+         )}
 
-        {/* =================================================
+         {/* =================================================
             TRIP PLANS
-        ================================================= */}
+         ================================================= */}
 
-        {page === "trip-plans" && (
+         {page === "trip-plans" && (
 
           <section
             id="trip-plans"
@@ -2535,13 +2550,13 @@ src="https://raw.githubusercontent.com/nominationupa25-commits/Nan-Sinah-Kan-Ra-
 
           </section>
 
-        )}
+         )}
 
-        {/* =================================================
+         {/* =================================================
             LETTERS
-        ================================================= */}
+         ================================================= */}
 
-        {page === "letters" && (
+         {page === "letters" && (
 
           <section
             id="letters"
